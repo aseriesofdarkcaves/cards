@@ -3,6 +3,7 @@ package com.asodc.cards;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -10,24 +11,48 @@ import java.util.Set;
 
 public class DeckTests {
     public static final int FULL_DECK_SIZE = 52;
+    private static final long SEED = 42L;
     public static final String FULL_DECK_MESSAGE = "Expected 52 cards in the deck";
     public static final String INCORRECT_DEAL_MESSAGE = "An incorrect number of cards have been dealt";
 
     @Test
     public void deckConstruction() {
         // Using a Set allows us to check the Deck has 52 unique Cards
-        Set<Card> cardSet = new HashSet<>(new Deck().getCards());
+        Set<Card> cardSet = new HashSet<>(new Deck().deal(FULL_DECK_SIZE));
         Assertions.assertEquals(FULL_DECK_SIZE, cardSet.size(), FULL_DECK_MESSAGE);
-
-        // TODO: test for has been shuffled
     }
 
     @Test
-    public void shuffle() {
-        // TODO: test that the Deck has been shuffled
-        //  in reality you could shuffle and not have changed anything
-        //  but the Collections.shuffle() algorithm may always swap some other element into place
-        //  check if this is the case
+    public void sameSeedGivesSameOrder() {
+        List<Card> first = new Deck(new Random(SEED)).deal(FULL_DECK_SIZE);
+        List<Card> second = new Deck(new Random(SEED)).deal(FULL_DECK_SIZE);
+        Assertions.assertEquals(first, second, "Decks with the same seed should deal in the same order");
+    }
+
+    @Test
+    public void newDeckIsShuffled() {
+        List<Card> dealt = new Deck(new Random(SEED)).deal(FULL_DECK_SIZE);
+        Assertions.assertNotEquals(unshuffledOrder(), dealt, "A new Deck should not be in suit-then-rank order");
+    }
+
+    @Test
+    public void shuffleChangesOrder() {
+        Deck shuffledTwice = new Deck(new Random(SEED));
+        shuffledTwice.shuffle();
+        List<Card> shuffledOnce = new Deck(new Random(SEED)).deal(FULL_DECK_SIZE);
+
+        Assertions.assertNotEquals(shuffledOnce, shuffledTwice.deal(FULL_DECK_SIZE),
+                "shuffle() should change the order of the Deck");
+    }
+
+    private static List<Card> unshuffledOrder() {
+        List<Card> ordered = new ArrayList<>();
+        for (Suit suit : Suit.values()) {
+            for (Rank rank : Rank.values()) {
+                ordered.add(new Card(rank, suit));
+            }
+        }
+        return ordered;
     }
 
     @Test
@@ -41,13 +66,14 @@ public class DeckTests {
 
     @Test
     public void dealMultipleCards() {
-        Deck deck = new Deck();
-        Random random = new Random();
-        int cardsToDeal = random.nextInt(FULL_DECK_SIZE + 1);
-        List<Card> hand = deck.deal(cardsToDeal);
-        Assertions.assertEquals(cardsToDeal, hand.size(), INCORRECT_DEAL_MESSAGE);
+        // fixed counts: a small deal, a typical hand and the whole deck
+        for (int cardsToDeal : new int[]{2, 5, FULL_DECK_SIZE}) {
+            Deck deck = new Deck();
+            List<Card> hand = deck.deal(cardsToDeal);
+            Assertions.assertEquals(cardsToDeal, hand.size(), INCORRECT_DEAL_MESSAGE);
 
-        Assertions.assertEquals(FULL_DECK_SIZE - cardsToDeal, deck.size(), INCORRECT_DEAL_MESSAGE);
+            Assertions.assertEquals(FULL_DECK_SIZE - cardsToDeal, deck.size(), INCORRECT_DEAL_MESSAGE);
+        }
     }
 
     @Test
@@ -66,15 +92,18 @@ public class DeckTests {
     }
 
     @Test
-    public void cardsConsistency() {
+    public void dealMoreThanFullDeck() {
         Deck deck = new Deck();
-        // this tests both getCards() and size() methods as they are tightly linked
-        Assertions.assertEquals(FULL_DECK_SIZE, deck.getCards().size(), FULL_DECK_MESSAGE);
+        Assertions.assertThrows(IllegalArgumentException.class, () -> deck.deal(FULL_DECK_SIZE + 1));
+        // a rejected deal must not remove any cards
+        Assertions.assertEquals(FULL_DECK_SIZE, deck.size(), FULL_DECK_MESSAGE);
+    }
 
-        Random random = new Random();
-        int cardsToDeal = random.nextInt(FULL_DECK_SIZE + 1);
-        deck.deal(cardsToDeal);
-        // this tests both getCards() and size() methods as they are tightly linked
-        Assertions.assertEquals(FULL_DECK_SIZE - cardsToDeal, deck.getCards().size(), INCORRECT_DEAL_MESSAGE);
+    @Test
+    public void dealFromEmptyDeck() {
+        Deck deck = new Deck();
+        deck.deal(FULL_DECK_SIZE);
+        Assertions.assertThrows(IllegalArgumentException.class, deck::deal);
+        Assertions.assertEquals(0, deck.size(), INCORRECT_DEAL_MESSAGE);
     }
 }
