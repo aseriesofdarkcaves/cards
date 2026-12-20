@@ -3,21 +3,32 @@ package com.asodc.cards;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
-public class Deck {
-    private List<Card> cards;
+public final class Deck {
+    private final List<Card> cards = new ArrayList<>();
+    private final Random random;
 
     /**
      * Create a standard Deck containing 52 distinct Cards in a random order.
      */
     public Deck() {
+        this(new Random());
+    }
+
+    /**
+     * Create a standard Deck containing 52 distinct Cards, shuffled with the given source of randomness.
+     * Decks created with Randoms that have the same seed contain their Cards in the same order.
+     *
+     * @param random the source of randomness used for every shuffle of this Deck
+     */
+    Deck(Random random) {
+        this.random = random;
         initialiseCards();
         shuffle();
     }
 
     private void initialiseCards() {
-        cards = new ArrayList<>();
-
         for (Suit suit : Suit.values()) {
             for (Rank rank : Rank.values()) {
                 cards.add(new Card(rank, suit));
@@ -29,7 +40,7 @@ public class Deck {
      * Shuffle the Deck.
      */
     public void shuffle() {
-        Collections.shuffle(cards);
+        Collections.shuffle(cards, random);
     }
 
     /**
@@ -63,15 +74,6 @@ public class Deck {
     }
 
     /**
-     * Get a copy of the List of Cards remaining in the Deck.
-     *
-     * @return the Cards remaining in the Deck
-     */
-    public List<Card> getCards() {
-        return cards;
-    }
-
-    /**
      * The amount of Cards remaining in the Deck.
      *
      * @return the amount of Cards remaining in the deck
@@ -82,18 +84,7 @@ public class Deck {
 
     @Override
     public String toString() {
-        if (cards.size() == 0)
-            return "No cards remaining";
-
-        StringBuilder sb = new StringBuilder();
-
-        for (Card card : cards) {
-            sb.append(cards.indexOf(card))
-                    .append(": ")
-                    .append(card.toString())
-                    .append("\r\n");
-        }
-        return sb.toString();
+        return "Deck[" + cards.size() + " cards]";
     }
 
     // TODO: equals() & hashCode()
