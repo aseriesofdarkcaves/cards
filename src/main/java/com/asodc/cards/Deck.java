@@ -60,10 +60,12 @@ public final class Deck {
      */
     public List<Card> deal(int numberOfCards) {
         if (numberOfCards <= 0)
-            throw new IllegalArgumentException("Invalid number of cards to deal");
+            throw new IllegalArgumentException(
+                    "Invalid number of cards to deal: " + numberOfCards + " (must be at least 1)");
 
         if (numberOfCards > cards.size())
-            throw new IllegalArgumentException("Can't deal more cards than there are cards in the deck");
+            throw new IllegalArgumentException(
+                    "Can't deal " + numberOfCards + " card(s): only " + cards.size() + " left in the deck");
 
         List<Card> cardsToReturn = new ArrayList<>();
 
