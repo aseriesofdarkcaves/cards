@@ -3,8 +3,15 @@ package com.asodc.cards;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
+/**
+ * A standard deck of 52 playing Cards: one of each Rank in each Suit.
+ * <p>
+ * The Deck is shuffled when it is created. Cards are dealt from the top of the Deck, which is the start of its
+ * internal list, and dealt Cards are removed from the Deck.
+ */
 public final class Deck {
     private final List<Card> cards = new ArrayList<>();
     private final Random random;
@@ -23,7 +30,7 @@ public final class Deck {
      * @param random the source of randomness used for every shuffle of this Deck
      */
     Deck(Random random) {
-        this.random = random;
+        this.random = Objects.requireNonNull(random, "random must not be null");
         initialiseCards();
         shuffle();
     }
@@ -76,9 +83,9 @@ public final class Deck {
     }
 
     /**
-     * The amount of Cards remaining in the Deck.
+     * The number of Cards remaining in the Deck.
      *
-     * @return the amount of Cards remaining in the deck
+     * @return the number of Cards remaining in the Deck
      */
     public int size() {
         return cards.size();
