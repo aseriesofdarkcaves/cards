@@ -66,13 +66,14 @@ public class DeckTests {
 
     @Test
     public void dealMultipleCards() {
-        Deck deck = new Deck();
-        Random random = new Random();
-        int cardsToDeal = random.nextInt(FULL_DECK_SIZE + 1);
-        List<Card> hand = deck.deal(cardsToDeal);
-        Assertions.assertEquals(cardsToDeal, hand.size(), INCORRECT_DEAL_MESSAGE);
+        // fixed counts: a small deal, a typical hand and the whole deck
+        for (int cardsToDeal : new int[]{2, 5, FULL_DECK_SIZE}) {
+            Deck deck = new Deck();
+            List<Card> hand = deck.deal(cardsToDeal);
+            Assertions.assertEquals(cardsToDeal, hand.size(), INCORRECT_DEAL_MESSAGE);
 
-        Assertions.assertEquals(FULL_DECK_SIZE - cardsToDeal, deck.size(), INCORRECT_DEAL_MESSAGE);
+            Assertions.assertEquals(FULL_DECK_SIZE - cardsToDeal, deck.size(), INCORRECT_DEAL_MESSAGE);
+        }
     }
 
     @Test

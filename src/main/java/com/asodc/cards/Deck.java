@@ -87,5 +87,9 @@ public final class Deck {
         return "Deck[" + cards.size() + " cards]";
     }
 
-    // TODO: equals() & hashCode()
+    // equals() and hashCode() are deliberately not overridden.
+    // A Deck is a mutable object with its own identity: two separate Decks are different decks,
+    // even if their cards happen to be in the same order. Content-based equality would also make
+    // the hash code change every time a card is dealt or the Deck is shuffled, which breaks
+    // HashSet and HashMap. The default identity-based implementations are the correct ones.
 }
